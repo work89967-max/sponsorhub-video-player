@@ -1,0 +1,25 @@
+# PHP / Laravel
+**/vendor/
+**/composer.lock
+**/.env
+**/.phpunit.result.cache
+**/database/*.sqlite
+**/storage/logs/*
+**/storage/framework/cache/*
+**/storage/framework/sessions/*
+**/storage/framework/views/*
+**/storage/app/sponsorhub-ads/
+
+# Dart / Flutter
+**/.dart_tool/
+**/.packages
+**/build/
+**/pubspec.lock
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

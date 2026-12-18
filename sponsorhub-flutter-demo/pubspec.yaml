@@ -1,0 +1,23 @@
+name: sponsorhub_flutter_demo
+description: Local integration demo application for sponsorhub_video_player.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: '>=3.19.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  sponsorhub_video_player:
+    path: ../sponsorhub-flutter-video-player
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
