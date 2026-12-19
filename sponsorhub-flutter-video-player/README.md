@@ -73,7 +73,7 @@ class _VideoScreenState extends State<VideoScreen> {
 
 ## Documentation
 
-- [Player & Ad Architecture](docs/player-architecture.md)
-- [Public API Reference](docs/flutter-public-api.md)
-- [Engine Adapters & Compatibility](docs/engine-adapters.md)
-- [Player Lifecycle](docs/player-lifecycle.md)
+- [Player & Ad Architecture](doc/player-architecture.md)
+- [Public API Reference](doc/flutter-public-api.md)
+- [Engine Adapters & Compatibility](doc/engine-adapters.md)
+- [Player Lifecycle](doc/player-lifecycle.md)

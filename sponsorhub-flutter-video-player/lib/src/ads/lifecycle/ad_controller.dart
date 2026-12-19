@@ -89,6 +89,7 @@ class SponsorHubAdController extends ChangeNotifier {
   bool _shouldResumeContentAfterLinear = false;
   bool _enteredFullscreenForAd = false;
   bool _attemptedFallbackForCurrentAd = false;
+  final Set<String> _recordedLinearSlotIds = <String>{};
   int _lastSentProgressSec = 0;
 
   AdEngineState get state => _state;
@@ -183,6 +184,36 @@ class SponsorHubAdController extends ChangeNotifier {
   }
 
   /// Skips the active linear ad if `canSkip` is true.
+  /// Resumes or starts a paused linear ad (for example after browser autoplay block).
+  Future<void> resumeActiveAd() async {
+    final ad = _state.activeLinearAd;
+    final engine = _adEngine;
+    if (_disposed || ad == null || engine == null) return;
+    if (_state.status != AdPlaybackStatus.adPaused) return;
+
+    try {
+      await engine.play();
+      if (_disposed || _state.activeLinearAd?.slotId != ad.slotId) return;
+      _recordLinearImpression(ad);
+      if (_skipTimer == null || !_skipTimer!.isActive) {
+        _startSkipTimer(ad);
+      }
+      _updateState(_state.copyWith(status: AdPlaybackStatus.adPlaying));
+    } catch (error) {
+      await _onLinearEngineError(ad, error.toString());
+    }
+  }
+
+  /// Pauses the currently playing linear video ad.
+  Future<void> pauseActiveAd() async {
+    final engine = _adEngine;
+    if (_disposed || engine == null) return;
+    if (_state.status != AdPlaybackStatus.adPlaying) return;
+    await engine.pause();
+    if (_disposed) return;
+    _updateState(_state.copyWith(status: AdPlaybackStatus.adPaused));
+  }
+
   Future<void> skipActiveAd() async {
     final ad = _state.activeLinearAd;
     if (_disposed || ad == null || !_state.canSkip) return;
@@ -405,16 +436,29 @@ class SponsorHubAdController extends ChangeNotifier {
       initCompleted = true;
       if (_disposed) return;
 
-      _recordLinearImpression(ad);
-      _startSkipTimer(ad);
-      await engine.play();
-      _updateState(_state.copyWith(status: AdPlaybackStatus.adPlaying));
+      try {
+        await engine.play();
+        if (_disposed || _state.activeLinearAd?.slotId != ad.slotId) return;
+        _recordLinearImpression(ad);
+        _startSkipTimer(ad);
+        _updateState(_state.copyWith(status: AdPlaybackStatus.adPlaying));
+      } catch (playError) {
+        final msg = playError.toString().toLowerCase();
+        if (msg.contains('notallowederror') ||
+            msg.contains('interact') ||
+            msg.contains('autoplay')) {
+          _updateState(_state.copyWith(status: AdPlaybackStatus.adPaused));
+        } else {
+          rethrow;
+        }
+      }
     } catch (error) {
       await _onLinearEngineError(ad, error.toString());
     }
   }
 
   void _recordLinearImpression(AdItem ad) {
+    if (!_recordedLinearSlotIds.add(ad.slotId)) return;
     if (ad.adFormat == AdFormat.rewarded) {
       _rewardCoordinator.startOpportunity(ad);
     } else {

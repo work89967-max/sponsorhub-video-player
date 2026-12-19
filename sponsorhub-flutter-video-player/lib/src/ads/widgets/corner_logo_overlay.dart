@@ -6,7 +6,7 @@ import '../lifecycle/ad_controller.dart';
 import '../models/ad_item.dart';
 import '../renderers/creative_content_view.dart';
 
-/// Persistent top-corner sponsor logo respecting player safe area and controls.
+/// Persistent top-corner transparent watermark logo respecting player safe area.
 class CornerLogoOverlay extends StatelessWidget {
   const CornerLogoOverlay({
     super.key,
@@ -23,26 +23,23 @@ class CornerLogoOverlay extends StatelessWidget {
     final isLeft = position == 'top_left';
 
     return Positioned(
-      top: 10,
-      left: isLeft ? 12 : null,
-      right: isLeft ? null : 12,
+      top: 12,
+      left: isLeft ? 14 : null,
+      right: isLeft ? null : 14,
       child: SafeArea(
         bottom: false,
-        child: SizedBox(
-          key: const Key('sponsorhub_corner_logo'),
-          width: 48,
-          height: 48,
-          child: Opacity(
-            opacity: 0.88,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: CreativeContentView(
-                ad: ad,
-                allowHtmlJavaScript:
-                    adController.configuration.allowHtmlJavaScript,
-                onTap: () => unawaited(adController.handleAdClick(ad)),
-                fit: BoxFit.contain,
-              ),
+        child: Opacity(
+          opacity: 0.92,
+          child: SizedBox(
+            key: const Key('sponsorhub_corner_logo'),
+            width: 112,
+            height: 36,
+            child: CreativeContentView(
+              ad: ad,
+              allowHtmlJavaScript:
+                  adController.configuration.allowHtmlJavaScript,
+              onTap: () => unawaited(adController.handleAdClick(ad)),
+              fit: BoxFit.contain,
             ),
           ),
         ),

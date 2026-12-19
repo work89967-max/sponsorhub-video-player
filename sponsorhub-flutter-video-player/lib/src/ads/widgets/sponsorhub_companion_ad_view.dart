@@ -12,7 +12,7 @@ class SponsorHubCompanionAdView extends StatelessWidget {
   const SponsorHubCompanionAdView({
     super.key,
     required this.adController,
-    this.height = 90,
+    this.height = 104,
   });
 
   final SponsorHubAdController adController;
@@ -33,13 +33,13 @@ class SponsorHubCompanionAdView extends StatelessWidget {
           width: double.infinity,
           height: height,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(10),
             child: CreativeContentView(
               ad: companion,
               allowHtmlJavaScript:
                   adController.configuration.allowHtmlJavaScript,
               onTap: () => unawaited(adController.handleAdClick(companion)),
-              fit: BoxFit.contain,
+              fit: BoxFit.cover,
             ),
           ),
         );

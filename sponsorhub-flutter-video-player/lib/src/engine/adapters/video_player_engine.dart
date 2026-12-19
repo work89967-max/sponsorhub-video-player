@@ -131,7 +131,7 @@ class VideoPlayerEngine implements VideoEngine {
 
     final isCompleted = value.isInitialized &&
         value.duration > Duration.zero &&
-        value.position >= value.duration &&
+        value.position >= value.duration - const Duration(milliseconds: 250) &&
         !value.isPlaying;
 
     _snapshot = VideoEngineSnapshot(

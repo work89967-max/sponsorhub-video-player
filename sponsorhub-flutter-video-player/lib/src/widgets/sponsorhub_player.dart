@@ -205,10 +205,10 @@ class _SponsorHubPlayerState extends State<SponsorHubPlayer> {
             !isLinearAdActive &&
             state.status != PlayerStatus.buffering;
 
-        Widget contentWithControls = Stack(
+        final Widget contentWithControls = Stack(
           fit: StackFit.expand,
           children: [
-            PlayerSurface(controller: widget.controller),
+            PlayerSurface(key: const ValueKey('sponsorhub_player_surface'), controller: widget.controller),
             if (isLoading)
               widget.loadingBuilder?.call(context) ?? const PlayerLoading(),
             if (!isLinearAdActive && state.hasError && state.error != null)
@@ -238,26 +238,56 @@ class _SponsorHubPlayerState extends State<SponsorHubPlayer> {
           ],
         );
 
-        if (adController != null &&
+        final hasLShape = adController != null &&
             !isLinearAdActive &&
-            adState.activeOverlayAd?.adFormat == AdFormat.lShape) {
-          contentWithControls = LShapeAdOverlay(
-            adController: adController,
-            ad: adState.activeOverlayAd!,
-            isActivePlayback: isActivePlayback,
-            videoChild: contentWithControls,
-          );
-        }
+            adState.activeOverlayAd?.adFormat == AdFormat.lShape;
+
+        final lShapeAd = hasLShape ? adState.activeOverlayAd : null;
+        final lSide = lShapeAd?.metadata['side'] as String? ?? 'left';
+        final lSideRatio =
+            ((lShapeAd?.metadata['side_bar_width_ratio'] as num?)?.toDouble() ??
+                    0.24)
+                .clamp(0.18, 0.30);
+        final lBottomRatio =
+            ((lShapeAd?.metadata['bottom_bar_height_ratio'] as num?)
+                        ?.toDouble() ??
+                    0.17)
+                .clamp(0.13, 0.22);
 
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: isLinearAdActive ? null : _handleSurfaceTap,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              contentWithControls,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final sideInset = hasLShape ? constraints.maxWidth * lSideRatio : 0.0;
+              final bottomInset =
+                  hasLShape ? constraints.maxHeight * lBottomRatio : 0.0;
+
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  hasLShape
+                      ? LShapeAdOverlay(
+                          key: const ValueKey('sponsorhub_l_shape_bg'),
+                          adController: adController,
+                          ad: lShapeAd!,
+                          isActivePlayback: isActivePlayback,
+                          videoChild: const SizedBox.shrink(),
+                        )
+                      : const SizedBox.shrink(
+                          key: ValueKey('sponsorhub_l_shape_empty'),
+                        ),
+                  Positioned(
+                    key: const ValueKey('sponsorhub_main_video_slot'),
+                    top: 0,
+                    left: hasLShape && lSide == 'left' ? sideInset : 0,
+                    right: hasLShape && lSide != 'left' ? sideInset : 0,
+                    bottom: bottomInset,
+                    child: ClipRect(child: contentWithControls),
+                  ),
               if (adController != null &&
                   !isLinearAdActive &&
+                  !hasLShape &&
                   adState.activeTickerAd != null)
                 BottomTickerOverlay(
                   adController: adController,
@@ -289,7 +319,9 @@ class _SponsorHubPlayerState extends State<SponsorHubPlayer> {
                   adController: adController,
                   ad: adState.activeCornerLogo!,
                 ),
-            ],
+                ],
+              );
+            },
           ),
         );
       },

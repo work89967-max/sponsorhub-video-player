@@ -41,7 +41,7 @@ class _BottomTickerOverlayState extends State<BottomTickerOverlay>
 
     _scrollController = AnimationController(
       vsync: this,
-      duration: Duration(seconds: displaySec > 0 ? displaySec : 15),
+      duration: const Duration(seconds: 12),
     );
 
     _displayTicker = ActiveTimeTicker(
@@ -110,36 +110,73 @@ class _BottomTickerOverlayState extends State<BottomTickerOverlay>
     return Positioned(
       left: 0,
       right: 0,
-      bottom: widget.controlsVisible ? 56 : 8,
+      bottom: widget.controlsVisible ? 58 : 0,
       child: GestureDetector(
         key: const Key('sponsorhub_bottom_ticker'),
         onTap: () => unawaited(widget.adController.handleAdClick(widget.ad)),
         child: Container(
-          height: 28,
-          decoration: const BoxDecoration(color: Color(0xCC000000)),
-          alignment: Alignment.centerLeft,
+          height: 26,
+          decoration: const BoxDecoration(
+            color: Color(0xD9090D16),
+            border: Border(top: BorderSide(color: Color(0x3338BDF8))),
+          ),
           clipBehavior: Clip.hardEdge,
-          child: AnimatedBuilder(
-            animation: _scrollController,
-            builder: (context, child) {
-              return FractionalTranslation(
-                translation: Offset(1.0 - (_scrollController.value * 2.0), 0),
-                child: child,
-              );
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                text,
-                maxLines: 1,
-                softWrap: false,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
+          child: Row(
+            children: [
+              Container(
+                height: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                color: const Color(0xFFF59E0B),
+                alignment: Alignment.center,
+                child: const Text(
+                  'AD',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ),
-            ),
+              Expanded(
+                child: ClipRect(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final viewportW = constraints.maxWidth;
+                      return AnimatedBuilder(
+                        animation: _scrollController,
+                        builder: (context, child) {
+                          final offset = (viewportW * 0.45) -
+                              (_scrollController.value * (viewportW + 460));
+                          return Transform.translate(
+                            offset: Offset(offset, 0),
+                            child: child,
+                          );
+                        },
+                        child: OverflowBox(
+                          maxWidth: double.infinity,
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              text,
+                              maxLines: 1,
+                              softWrap: false,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w500,
+                                letterSpacing: 0.2,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

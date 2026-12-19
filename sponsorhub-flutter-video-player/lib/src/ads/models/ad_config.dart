@@ -10,7 +10,7 @@ class SponsorHubAdConfiguration {
     required this.viewerId,
     this.deviceFingerprint = 'flutter_sdk_device',
     this.enabled = true,
-    this.requestTimeout = const Duration(seconds: 10),
+    this.requestTimeout = const Duration(seconds: 25),
     this.maxTrackingRetries = 3,
     this.maxTrackingQueueSize = 200,
     this.suppressSkippedMidrolls = false,

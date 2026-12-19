@@ -58,44 +58,56 @@ class _OverlayBannerViewState extends State<OverlayBannerView> {
     return Positioned(
       left: 24,
       right: 24,
-      bottom: widget.controlsVisible ? 64 : 16,
+      bottom: widget.controlsVisible ? 68 : 16,
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 468, maxHeight: 72),
-          child: Stack(
+          constraints: const BoxConstraints(maxWidth: 520, maxHeight: 82),
+          child: Container(
             key: const Key('sponsorhub_overlay_banner'),
-            children: [
-              Positioned.fill(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
+            decoration: BoxDecoration(
+              color: const Color(0xE60F172A),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0x66818CF8)),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x80000000),
+                  blurRadius: 16,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              children: [
+                Positioned.fill(
                   child: CreativeContentView(
                     ad: widget.ad,
                     allowHtmlJavaScript:
                         widget.adController.configuration.allowHtmlJavaScript,
                     onTap: () =>
                         unawaited(widget.adController.handleAdClick(widget.ad)),
-                    fit: BoxFit.contain,
+                    fit: BoxFit.cover,
                   ),
                 ),
-              ),
-              Positioned(
-                top: 2,
-                right: 2,
-                child: IconButton(
-                  key: const Key('sponsorhub_overlay_banner_close'),
-                  iconSize: 16,
-                  padding: EdgeInsets.zero,
-                  constraints:
-                      const BoxConstraints(minWidth: 24, minHeight: 24),
-                  style: IconButton.styleFrom(
-                    backgroundColor: const Color(0x99000000),
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: IconButton(
+                    key: const Key('sponsorhub_overlay_banner_close'),
+                    iconSize: 16,
+                    padding: EdgeInsets.zero,
+                    constraints:
+                        const BoxConstraints(minWidth: 24, minHeight: 24),
+                    style: IconButton.styleFrom(
+                      backgroundColor: const Color(0xCC0F172A),
+                    ),
+                    color: Colors.white,
+                    onPressed: widget.adController.dismissActiveOverlay,
+                    icon: const Icon(Icons.close_rounded),
                   ),
-                  color: Colors.white,
-                  onPressed: widget.adController.dismissActiveOverlay,
-                  icon: const Icon(Icons.close_rounded),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
