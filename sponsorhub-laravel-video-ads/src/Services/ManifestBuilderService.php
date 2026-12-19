@@ -268,6 +268,18 @@ class ManifestBuilderService
             $fallbackMediaUrl = $this->mediaStream->generateSignedUrl($creative, 'fallback', $viewerId);
         }
 
+        $rawMetadata = is_array($creative->metadata) ? $creative->metadata : [];
+        $bottomMediaUrl = null;
+        if ($creative->ad_format === AdFormat::LShape && is_string($rawMetadata['bottom_file_path'] ?? null) && $rawMetadata['bottom_file_path'] !== '') {
+            $bottomMediaUrl = $this->mediaStream->generateSignedUrl($creative, 'bottom', $viewerId);
+        }
+
+        $publicMetadata = $rawMetadata;
+        unset($publicMetadata['bottom_file_path']);
+        if ($bottomMediaUrl !== null) {
+            $publicMetadata['bottom_media_url'] = $bottomMediaUrl;
+        }
+
         $slotId = 'slot_'.bin2hex(random_bytes(16));
         $rewardOpportunityId = $creative->ad_format === AdFormat::Rewarded
             ? 'rew_'.Str::ulid()
@@ -284,6 +296,7 @@ class ManifestBuilderService
             'mime_type' => $creative->mime_type,
             'fallback_media_url' => $fallbackMediaUrl,
             'fallback_mime_type' => $creative->fallback_mime_type,
+            'bottom_media_url' => $bottomMediaUrl,
             'html_content' => $creative->html_content,
             'ticker_text' => $creative->ticker_text,
             'duration_seconds' => $creative->duration_seconds,
@@ -291,7 +304,7 @@ class ManifestBuilderService
             'click_url' => $creative->click_url,
             'trigger_at_seconds' => $triggerAt,
             'reward_opportunity_id' => $rewardOpportunityId,
-            'metadata' => $creative->metadata ?? (object) [],
+            'metadata' => $publicMetadata !== [] ? $publicMetadata : (object) [],
         ];
     }
 

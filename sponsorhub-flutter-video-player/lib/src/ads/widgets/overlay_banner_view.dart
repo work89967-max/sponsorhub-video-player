@@ -58,7 +58,7 @@ class _OverlayBannerViewState extends State<OverlayBannerView> {
     return Positioned(
       left: 24,
       right: 24,
-      bottom: widget.controlsVisible ? 68 : 16,
+      bottom: 70,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520, maxHeight: 82),

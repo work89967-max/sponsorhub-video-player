@@ -167,6 +167,55 @@ class SponsorHubAdController extends ChangeNotifier {
     }
   }
 
+  /// Manually triggers a specific ad format from the loaded manifest (useful for previews and demos).
+  Future<bool> triggerAdFormat(AdFormat format) async {
+    if (_disposed) return false;
+    final manifest = _manifest;
+    if (manifest == null) return false;
+    AdItem? match;
+    for (final item in manifest.ads) {
+      if (item.adFormat == format) {
+        match = item;
+        break;
+      }
+    }
+    if (match == null) return false;
+    if (_state.isLinearAdActive) {
+      await skipActiveAd();
+    }
+    dismissActiveOverlay();
+    if (format == AdFormat.lShape || format == AdFormat.overlayBanner) {
+      _updateState(
+        _state.copyWith(
+          status: AdPlaybackStatus.adPlaying,
+          activeOverlayAd: match,
+        ),
+      );
+      _trackingQueue.enqueue(
+        ad: match,
+        eventType: AdEventType.impression,
+        playbackPositionSeconds: _playerController.state.position.inSeconds,
+      );
+      unawaited(_trackingQueue.flush());
+      return true;
+    }
+    if (format == AdFormat.cornerLogo) {
+      _updateState(_state.copyWith(activeCornerLogo: match));
+      return true;
+    }
+    if (format == AdFormat.bottomTicker) {
+      _updateState(_state.copyWith(activeTickerAd: match));
+      return true;
+    }
+    if (format == AdFormat.rewarded) {
+      unawaited(showRewardedAd(match));
+      return true;
+    }
+    final shouldResume = _playerController.state.isPlaying;
+    await _startLinearAd(match, resumeContentAfter: shouldResume);
+    return true;
+  }
+
   /// Launches a user-initiated rewarded ad and returns the server-confirmed [RewardStatus].
   Future<RewardStatus> showRewardedAd([AdItem? explicitAd]) async {
     if (_disposed || _scheduler == null) return RewardStatus.rejected;
@@ -342,12 +391,8 @@ class SponsorHubAdController extends ChangeNotifier {
       await _playerController.pause();
     }
 
-    if (ad.adFormat == AdFormat.fullscreen &&
-        !_playerController.state.isFullscreen &&
-        _playerController.configuration.allowFullscreen) {
-      _enteredFullscreenForAd = true;
-      _playerController.enterFullscreen();
-    }
+    // Fullscreen ads fill 100% of the player viewport via LinearAdOverlay
+    // without forcibly pushing a monitor-wide fullscreen route.
 
     final skipAfter =
         ad.adFormat == AdFormat.rewarded ? 0 : ad.skipAfterSeconds;

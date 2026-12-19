@@ -16,6 +16,7 @@ class AdItem {
     this.mimeType,
     this.fallbackMediaUrl,
     this.fallbackMimeType,
+    this.bottomMediaUrl,
     this.htmlContent,
     this.tickerText,
     this.durationSeconds,
@@ -66,6 +67,8 @@ class AdItem {
       mimeType: json['mime_type'] as String?,
       fallbackMediaUrl: json['fallback_media_url'] as String?,
       fallbackMimeType: json['fallback_mime_type'] as String?,
+      bottomMediaUrl: (json['bottom_media_url'] as String?) ??
+          (metadata['bottom_media_url'] as String?),
       htmlContent: json['html_content'] as String?,
       tickerText: json['ticker_text'] as String?,
       durationSeconds: (json['duration_seconds'] as num?)?.toInt(),
@@ -87,6 +90,16 @@ class AdItem {
   final String? mimeType;
   final String? fallbackMediaUrl;
   final String? fallbackMimeType;
+  final String? bottomMediaUrl;
+
+  /// Optional HTML creative specifically for the horizontal bottom strip of an L-shape ad.
+  String? get bottomHtmlContent => metadata['bottom_html_content'] as String?;
+
+  /// Optional ticker/banner text for the horizontal bottom strip of an L-shape ad.
+  String? get bottomTickerText => metadata['bottom_ticker_text'] as String?;
+
+  /// Whether server policy permits the user to close this non-linear ad.
+  bool get allowClose => metadata['allow_close'] as bool? ?? true;
   final String? htmlContent;
   final String? tickerText;
   final int? durationSeconds;

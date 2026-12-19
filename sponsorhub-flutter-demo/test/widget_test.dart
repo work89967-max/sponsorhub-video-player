@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -85,7 +84,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 10));
     await tester.pump();
 
-    expect(find.text('SponsorHub Player Demo'), findsOneWidget);
+    expect(find.text('SponsorHub'), findsOneWidget);
     expect(find.byType(SponsorHubPlayer), findsOneWidget);
     expect(find.byType(SponsorHubCompanionAdView), findsOneWidget);
     expect(find.text('Watch Rewarded Ad'), findsOneWidget);

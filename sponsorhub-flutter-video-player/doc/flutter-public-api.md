@@ -25,3 +25,14 @@
 - `enterFullscreen()`, `exitFullscreen()`, `toggleFullscreen()`
 - `retry()`, `dispose()`
 - `state` (`SponsorHubPlayerState`) & `events` (`Stream<PlayerEvent>`)
+## YouTube-Style Player Controls & Dual-Creative L-Shape Ads
+
+SponsorHubPlayer supports optional host hooks for adaptive quality, captions, and Picture-in-Picture alongside built-in playback speed, seek -10s/+10s, volume slider, remaining-time toggle, and keyboard shortcuts (Space/K, J/L, ArrowLeft/ArrowRight, M, F):
+
+- vailableQualities, selectedQuality, onQualitySelected
+- subtitlesAvailable, subtitlesEnabled, onToggleSubtitles
+- onTogglePictureInPicture
+
+### L-Shape Ad Manifest Contract
+
+Server-issued l_shape slots support separate vertical (media_url / html_content) and horizontal bottom (ottom_media_url / metadata.bottom_html_content / metadata.bottom_ticker_text) creatives, configurable side (left/ight), side_bar_width_ratio, ottom_bar_height_ratio, and server-controlled llow_close.

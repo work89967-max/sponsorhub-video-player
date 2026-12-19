@@ -44,7 +44,20 @@ class LinearAdOverlay extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           if (ad.creativeType == CreativeType.video)
-            Center(child: adController.buildLinearAdView(context))
+            MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                key: const Key('sponsorhub_ad_surface_click'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => unawaited(adController.handleAdClick(ad)),
+                child: SizedBox.expand(
+                  child: adController.buildLinearAdView(
+                    context,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+            )
           else
             CreativeContentView(
               ad: ad,
@@ -249,7 +262,10 @@ class LinearAdOverlay extends StatelessWidget {
                         icon: const Icon(Icons.skip_next_rounded, size: 18),
                         label: const Text('Skip Ad'),
                       )
-                    : Container(
+                    : GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {},
+                        child: Container(
                         key: const Key('sponsorhub_ad_skip_countdown'),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -268,6 +284,7 @@ class LinearAdOverlay extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
+                      ),
                       ),
               ),
             ),

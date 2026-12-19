@@ -309,7 +309,8 @@ void main() {
     mainEngine.emitPosition(const Duration(seconds: 150));
     await Future<void>.delayed(Duration.zero);
     expect(adController.state.activeLinearAd?.slotId, 'slot_fs');
-    expect(playerController.state.isFullscreen, isTrue);
+    expect(adController.state.isLinearAdActive, isTrue);
+    expect(playerController.state.isFullscreen, isFalse);
 
     // Complete fullscreen ad -> exits fullscreen and preserves 150s main position
     adEngines.last.emitCompleted();

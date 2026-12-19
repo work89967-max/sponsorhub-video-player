@@ -44,7 +44,7 @@ class MediaStreamService
             return false;
         }
 
-        if (! in_array($variant, ['primary', 'fallback'], true)) {
+        if (! in_array($variant, ['primary', 'fallback', 'bottom'], true)) {
             return false;
         }
 
@@ -58,10 +58,17 @@ class MediaStreamService
         $diskName = (string) config('video-ads.storage.disk', 'video_ads_local');
         $disk = Storage::disk($diskName);
 
-        $rawPath = $variant === 'fallback' ? $creative->fallback_file_path : $creative->file_path;
-        $mimeType = $variant === 'fallback'
-            ? ($creative->fallback_mime_type ?? 'video/mp4')
-            : ($creative->mime_type ?? 'application/octet-stream');
+        $metadata = is_array($creative->metadata) ? $creative->metadata : [];
+        if ($variant === 'bottom') {
+            $rawPath = is_string($metadata['bottom_file_path'] ?? null) ? $metadata['bottom_file_path'] : null;
+            $mimeType = is_string($metadata['bottom_mime_type'] ?? null) ? $metadata['bottom_mime_type'] : 'image/png';
+        } elseif ($variant === 'fallback') {
+            $rawPath = $creative->fallback_file_path;
+            $mimeType = $creative->fallback_mime_type ?? 'video/mp4';
+        } else {
+            $rawPath = $creative->file_path;
+            $mimeType = $creative->mime_type ?? 'application/octet-stream';
+        }
 
         $path = $this->sanitizeAndValidatePath($rawPath, $diskName);
         if ($path === null) {

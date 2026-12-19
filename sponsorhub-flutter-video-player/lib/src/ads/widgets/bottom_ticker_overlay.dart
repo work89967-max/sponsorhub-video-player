@@ -110,7 +110,7 @@ class _BottomTickerOverlayState extends State<BottomTickerOverlay>
     return Positioned(
       left: 0,
       right: 0,
-      bottom: widget.controlsVisible ? 58 : 0,
+      bottom: 0,
       child: GestureDetector(
         key: const Key('sponsorhub_bottom_ticker'),
         onTap: () => unawaited(widget.adController.handleAdClick(widget.ad)),

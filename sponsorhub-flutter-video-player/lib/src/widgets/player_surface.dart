@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../core/player_controller.dart';
 
-/// Renders the underlying engine's video surface inside a black letterboxed container.
+/// Renders the underlying engine's video surface filling the player container.
 class PlayerSurface extends StatelessWidget {
   const PlayerSurface({
     super.key,
     required this.controller,
-    this.fit = BoxFit.contain,
+    this.fit = BoxFit.cover,
   });
 
   final SponsorHubPlayerController controller;
@@ -17,7 +17,7 @@ class PlayerSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     return ColoredBox(
       color: Colors.black,
-      child: Center(
+      child: SizedBox.expand(
         child: controller.buildVideoView(context, fit: fit),
       ),
     );

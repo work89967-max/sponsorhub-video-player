@@ -56,3 +56,6 @@ export 'src/engine/video_engine_state.dart' show VideoEngineSnapshot;
 export 'src/utils/duration_formatter.dart' show DurationFormatter;
 export 'src/widgets/sponsorhub_player.dart'
     show PlayerErrorWidgetBuilder, SponsorHubPlayer;
+
+export 'src/core/platform_capabilities.dart';
+export 'src/ads/renderers/ad_renderer_registry.dart';
