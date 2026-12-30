@@ -1,6 +1,6 @@
 name: sponsorhub_video_player
 description: Reusable Flutter video player SDK with pluggable playback engines, YouTube-like responsive controls, server-driven advertisement scheduling, and playback-integrity tracking.
-version: 0.1.0
+version: 0.1.2
 homepage: https://github.com/work89967-max
 
 environment:
