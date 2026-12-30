@@ -51,6 +51,7 @@ class VideoAdsServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'video-ads');
         Blade::component('sponsorhub-video-player', VideoPlayer::class);
+        Blade::component('swiftvideo-player', VideoPlayer::class);
 
         if ($this->app->runningInConsole()) {
             $this->publishes([

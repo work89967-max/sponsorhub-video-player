@@ -15,6 +15,12 @@ class VerifyHostAdmin
 
     public function handle(Request $request, Closure $next): Response
     {
+        $configuredApiKey = (string) config('video-ads.security.admin_api_key', '');
+        $providedApiKey = (string) $request->header('X-API-Key', '');
+        if ($configuredApiKey !== '' && $providedApiKey !== '' && hash_equals($configuredApiKey, $providedApiKey)) {
+            return $next($request);
+        }
+
         $user = $request->user();
         if ($user === null) {
             return response()->json([

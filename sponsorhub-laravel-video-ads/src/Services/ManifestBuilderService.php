@@ -260,22 +260,31 @@ class ManifestBuilderService
         $mediaUrl = null;
         $fallbackMediaUrl = null;
 
+        $rawMetadata = is_array($creative->metadata) ? $creative->metadata : [];
+
         if (! empty($creative->file_path)) {
             $mediaUrl = $this->mediaStream->generateSignedUrl($creative, 'primary', $viewerId);
+        } elseif (is_string($rawMetadata['external_media_url'] ?? null) && $rawMetadata['external_media_url'] !== '') {
+            $mediaUrl = $rawMetadata['external_media_url'];
         }
 
         if (! empty($creative->fallback_file_path)) {
             $fallbackMediaUrl = $this->mediaStream->generateSignedUrl($creative, 'fallback', $viewerId);
+        } elseif (is_string($rawMetadata['external_fallback_media_url'] ?? null) && $rawMetadata['external_fallback_media_url'] !== '') {
+            $fallbackMediaUrl = $rawMetadata['external_fallback_media_url'];
         }
 
-        $rawMetadata = is_array($creative->metadata) ? $creative->metadata : [];
         $bottomMediaUrl = null;
-        if ($creative->ad_format === AdFormat::LShape && is_string($rawMetadata['bottom_file_path'] ?? null) && $rawMetadata['bottom_file_path'] !== '') {
-            $bottomMediaUrl = $this->mediaStream->generateSignedUrl($creative, 'bottom', $viewerId);
+        if ($creative->ad_format === AdFormat::LShape) {
+            if (is_string($rawMetadata['bottom_file_path'] ?? null) && $rawMetadata['bottom_file_path'] !== '') {
+                $bottomMediaUrl = $this->mediaStream->generateSignedUrl($creative, 'bottom', $viewerId);
+            } elseif (is_string($rawMetadata['external_bottom_media_url'] ?? null) && $rawMetadata['external_bottom_media_url'] !== '') {
+                $bottomMediaUrl = $rawMetadata['external_bottom_media_url'];
+            }
         }
 
         $publicMetadata = $rawMetadata;
-        unset($publicMetadata['bottom_file_path']);
+        unset($publicMetadata['bottom_file_path'], $publicMetadata['external_media_url'], $publicMetadata['external_fallback_media_url'], $publicMetadata['external_bottom_media_url']);
         if ($bottomMediaUrl !== null) {
             $publicMetadata['bottom_media_url'] = $bottomMediaUrl;
         }

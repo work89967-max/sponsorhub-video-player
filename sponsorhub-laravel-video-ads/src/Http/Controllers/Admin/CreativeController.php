@@ -47,6 +47,9 @@ class CreativeController extends Controller
             'html_content' => ['nullable', 'string', 'max:1048576'],
             'ticker_text' => ['nullable', 'string', 'max:500'],
             'click_url' => ['nullable', 'url', 'max:1000'],
+            'media_url' => ['nullable', 'url', 'max:2000'],
+            'fallback_media_url' => ['nullable', 'url', 'max:2000'],
+            'bottom_media_url' => ['nullable', 'url', 'max:2000'],
             'metadata' => ['nullable', 'array'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
@@ -68,7 +71,7 @@ class CreativeController extends Controller
             'html_content' => $validated['html_content'] ?? null,
             'ticker_text' => $validated['ticker_text'] ?? null,
             'click_url' => $validated['click_url'] ?? null,
-            'metadata' => $validated['metadata'] ?? null,
+            'metadata' => $this->mergeExternalMediaMetadata($validated['metadata'] ?? [], $validated),
             'is_active' => $validated['is_active'] ?? true,
         ];
 
@@ -128,6 +131,9 @@ class CreativeController extends Controller
             'html_content' => ['nullable', 'string', 'max:1048576'],
             'ticker_text' => ['nullable', 'string', 'max:500'],
             'click_url' => ['nullable', 'url', 'max:1000'],
+            'media_url' => ['nullable', 'url', 'max:2000'],
+            'fallback_media_url' => ['nullable', 'url', 'max:2000'],
+            'bottom_media_url' => ['nullable', 'url', 'max:2000'],
             'metadata' => ['nullable', 'array'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
@@ -184,5 +190,25 @@ class CreativeController extends Controller
                 || str_contains($message, 'FOREIGN KEY constraint failed')
                 || str_contains($message, '1451')
             );
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>|null
+     */
+    private function mergeExternalMediaMetadata(array $metadata, array $validated): ?array
+    {
+        if (! empty($validated['media_url'])) {
+            $metadata['external_media_url'] = $validated['media_url'];
+        }
+        if (! empty($validated['fallback_media_url'])) {
+            $metadata['external_fallback_media_url'] = $validated['fallback_media_url'];
+        }
+        if (! empty($validated['bottom_media_url'])) {
+            $metadata['external_bottom_media_url'] = $validated['bottom_media_url'];
+        }
+
+        return $metadata !== [] ? $metadata : null;
     }
 }

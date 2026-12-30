@@ -33,6 +33,7 @@ return [
     */
     'security' => [
         'server_secret' => env('VIDEO_ADS_SERVER_SECRET', env('APP_KEY')),
+        'admin_api_key' => env('VIDEO_ADS_ADMIN_API_KEY'),
         'issuer' => env('VIDEO_ADS_JWT_ISSUER', 'sponsorhub-video-ads'),
         'audience' => env('VIDEO_ADS_JWT_AUDIENCE', 'sponsorhub-sdk'),
         'session_ttl_seconds' => (int) env('VIDEO_ADS_SESSION_TTL', 1800),
