@@ -37,6 +37,24 @@ VIDEO_ADS_ADMIN_API_KEY=your_strong_secret_key
 
 > **Note:** Existing user-based auth (`AdAuthorizationContract`) continues to work as before. See [`docs/admin-integration-guide.md`](docs/admin-integration-guide.md) if you want role-based admin access.
 
+### Step 2.5: Create a `client-id` (Required for Ads)
+
+Run this once in `php artisan tinker` to register your website or Flutter app:
+
+```bash
+php artisan tinker
+```
+
+```php
+\SponsorHub\VideoAds\Models\ApiClient::create([
+    'client_id' => 'my_app_client',
+    'name' => 'My Website / Flutter App',
+    'is_active' => true,
+]);
+```
+
+Use `my_app_client` as the `client-id` in your Blade player and Flutter app.
+
 ### Step 3: Add the Player to Your Blade View
 
 **With ads enabled:**
@@ -196,6 +214,25 @@ curl -X POST https://your-domain.com/api/v1/ads/admin/placements \
 ```
 
 Supported `placement_type` values: `pre_roll`, `mid_roll`, `post_roll`, `overlay`, `companion`.
+
+### 4. Set Ad Rules / Policy (Optional)
+
+```bash
+curl -X PUT https://your-domain.com/api/v1/ads/admin/policies \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -H "X-API-Key: your_strong_secret_key" \
+  -d '{
+    "preroll_enabled": true,
+    "postroll_enabled": true,
+    "midroll_interval_seconds": 180,
+    "max_ads_per_video": 5,
+    "skip_after_seconds": 5,
+    "min_gap_seconds": 120,
+    "frequency_cap_count": 3,
+    "frequency_cap_window_hours": 24
+  }'
+```
 
 ---
 
